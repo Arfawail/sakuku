@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 import { CATEGORY_META, COLORS, EXPENSE_CATEGORIES } from '../constans/theme';
 import { CategoryType } from '../types/finance';
@@ -8,26 +8,34 @@ import { formatShortRupiah } from '../utils/formatter';
 interface Props {
   categoryTotals: Record<CategoryType, number>;
   totalExpense: number;
+  /** Diameter donut (px); diatur dari useLayout agar pas di semua layar. */
+  size?: number;
 }
 
 export const CategoryChart: React.FC<Props> = ({
   categoryTotals,
   totalExpense,
+  size = 120,
 }) => {
-  const size = 120;
-  const strokeWidth = 16;
+  const [cardWidth, setCardWidth] = useState(0);
+  // Kartu sempit (HP kecil / split-screen): susun donut di atas legenda.
+  const stacked = cardWidth > 0 && cardWidth < size + 190;
+  const strokeWidth = Math.round(size * 0.13);
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
 
   let accumulatedPercent = 0;
 
   return (
-    <View style={styles.card}>
+    <View
+      style={styles.card}
+      onLayout={(e: LayoutChangeEvent) => setCardWidth(e.nativeEvent.layout.width)}
+    >
       <Text style={styles.title}>Pengeluaran per Kategori</Text>
 
-      <View style={styles.contentRow}>
+      <View style={[styles.contentRow, stacked && styles.contentStacked]}>
         {/* Donut SVG */}
-        <View style={styles.chartWrapper}>
+        <View style={[styles.chartWrapper, { width: size, height: size }]}>
           <Svg width={size} height={size}>
             <G rotation="-90" origin={`${size / 2}, ${size / 2}`}>
               {totalExpense === 0 ? (
@@ -75,7 +83,7 @@ export const CategoryChart: React.FC<Props> = ({
         </View>
 
         {/* Legend */}
-        <View style={styles.legendList}>
+        <View style={[styles.legendList, stacked && { alignSelf: 'stretch' }]}>
           {EXPENSE_CATEGORIES.map((cat) => {
             const val = categoryTotals[cat] || 0;
             const pct = totalExpense > 0 ? Math.round((val / totalExpense) * 100) : 0;
@@ -119,9 +127,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 20,
   },
+  contentStacked: { flexDirection: 'column', alignItems: 'center', gap: 16 },
   chartWrapper: {
-    width: 120,
-    height: 120,
     alignItems: 'center',
     justifyContent: 'center',
   },

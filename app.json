@@ -3,7 +3,7 @@
     "name": "sakuku-mobile",
     "slug": "sakuku-mobile",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
@@ -17,7 +17,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.faaaaaaa2777.sakukumobile"
+      "package": "com.faaaaaaa2777.sakukumobile",
+      "resizeableActivity": true
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -26,6 +27,15 @@
       "eas": {
         "projectId": "56098725-e7f9-4208-888e-e14f3bb36505"
       }
-    }
+    },
+    "plugins": [
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.GANTI_DENGAN_IOS_CLIENT_ID"
+        }
+      ]
+    ],
+    "scheme": "sakuku"
   }
 }

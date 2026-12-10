@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Alert, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   Utensils,
   Car,
@@ -21,6 +21,12 @@ interface Props {
 export const TransactionItem: React.FC<Props> = ({ item, onDelete }) => {
   const meta = CATEGORY_META[item.category] || CATEGORY_META.Belanja;
   const isIncome = item.type === 'income';
+
+  const confirmDelete = () =>
+    Alert.alert('Hapus transaksi?', `${item.title} (${formatRupiah(item.amount)})`, [
+      { text: 'Batal', style: 'cancel' },
+      { text: 'Hapus', style: 'destructive', onPress: () => onDelete(item.id) },
+    ]);
 
   const renderIcon = () => {
     const props = { size: 18, color: meta.color };
@@ -50,7 +56,7 @@ export const TransactionItem: React.FC<Props> = ({ item, onDelete }) => {
         <Text style={styles.title} numberOfLines={1}>
           {item.title}
         </Text>
-        <Text style={styles.subtitle}>
+        <Text style={styles.subtitle} numberOfLines={1}>
           {item.category} • {item.date} ({item.time})
         </Text>
       </View>
@@ -66,8 +72,10 @@ export const TransactionItem: React.FC<Props> = ({ item, onDelete }) => {
       </Text>
 
       <TouchableOpacity
-        onPress={() => onDelete(item.id)}
+        onPress={confirmDelete}
         style={styles.deleteBtn}
+        hitSlop={8}
+        accessibilityLabel={`Hapus ${item.title}`}
       >
         <Trash2 size={16} color={COLORS.textMuted} />
       </TouchableOpacity>
@@ -96,6 +104,7 @@ const styles = StyleSheet.create({
   },
   info: {
     flex: 1,
+    minWidth: 0,
   },
   title: {
     fontSize: 14,
@@ -108,11 +117,12 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   amount: {
+    flexShrink: 0,
     fontSize: 14,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
   deleteBtn: {
-    padding: 6,
+    padding: 10,
   },
 });
